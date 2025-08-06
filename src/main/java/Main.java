@@ -18,12 +18,12 @@ public class Main {
 
             serverSocket.setReuseAddress(true);
 
-            while (true) {
-                clientSocket = serverSocket.accept();
-                System.out.println("Client  connection");
 
-                executor.submit(new RedisWorker(clientSocket));
-            }
+            clientSocket = serverSocket.accept();
+            System.out.println("Client  connection");
+
+            executor.submit(new RedisWorker(clientSocket));
+
         } catch (IOException e) {
             System.out.println("IOException: " + e.getMessage());
         } finally {
