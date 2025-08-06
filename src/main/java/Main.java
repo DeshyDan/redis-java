@@ -16,11 +16,12 @@ public class Main {
 
             serverSocket.setReuseAddress(true);
 
-            clientSocket = serverSocket.accept();
-            System.out.println("Client  connected");
+            while (true) {
+                clientSocket = serverSocket.accept();
+                System.out.println("Client  connected");
 
-            executor.submit(new RedisWorker(clientSocket));
-
+                executor.submit(new RedisWorker(clientSocket));
+            }
         } catch (IOException e) {
             System.out.println("Error occurred while running: " + e.getMessage());
         } finally {
