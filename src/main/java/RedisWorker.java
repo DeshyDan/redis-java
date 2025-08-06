@@ -16,13 +16,25 @@ public class RedisWorker implements Runnable {
         try {
             BufferedReader input = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
-            OutputStream outputStream = outputStream = clientSocket.getOutputStream();
+            OutputStream outputStream = clientSocket.getOutputStream();
+            String line;
+            while ((line = input.readLine()) != null) {
+                System.out.println("Received: " + line);
 
-            while (input.readLine() != null) {
-                outputStream.write("+PONG\r\n".getBytes());
+                if (!line.isEmpty()) {
+                    outputStream.write("+PONG\r\n".getBytes());
+                    outputStream.flush();
+                    System.out.println("Sent PONG");
+                }
             }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.out.println("Error in RedisWorker: " + e.getMessage());
+        } finally {
+            try {
+                clientSocket.close();
+            } catch (IOException e) {
+                System.out.println("Error closing client socket: " + e.getMessage());
+            }
         }
     }
 }

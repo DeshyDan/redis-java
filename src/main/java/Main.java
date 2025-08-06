@@ -7,8 +7,6 @@ import java.util.concurrent.Executors;
 public class Main {
     public static void main(String[] args) {
 
-        System.out.println("Logs from your program will appear here!");
-
         ServerSocket serverSocket = null;
         Socket clientSocket = null;
         ExecutorService executor = Executors.newCachedThreadPool();
@@ -18,20 +16,19 @@ public class Main {
 
             serverSocket.setReuseAddress(true);
 
-
             clientSocket = serverSocket.accept();
-            System.out.println("Client  connection");
+            System.out.println("Client  connected");
 
             executor.submit(new RedisWorker(clientSocket));
 
         } catch (IOException e) {
-            System.out.println("IOException: " + e.getMessage());
+            System.out.println("Error occurred while running: " + e.getMessage());
         } finally {
             try {
-                if (clientSocket != null) {
-                    clientSocket.close();
+                if (serverSocket != null) {
+                    serverSocket.close();
                 }
-                executor.shutdownNow();
+                executor.shutdown();
             } catch (IOException e) {
                 System.out.println("IOException: " + e.getMessage());
             }
