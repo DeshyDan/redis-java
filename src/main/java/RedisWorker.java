@@ -21,7 +21,7 @@ public class RedisWorker implements Runnable {
             while ((line = input.readLine()) != null) {
                 System.out.println("Received: " + line);
 
-                if (!line.isEmpty()) {
+                if (line.equals("PING")) {
                     outputStream.write("+PONG\r\n".getBytes());
                     outputStream.flush();
                     System.out.println("Sent PONG");
