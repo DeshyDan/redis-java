@@ -1,9 +1,11 @@
 import java.io.IOException;
+import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 
 public class Main {
     public static void main(String[] args) {
+        final String PING = "*1\r\n$4\r\nPING\r\n";
         System.out.println("Logs from your program will appear here!");
 
         ServerSocket serverSocket = null;
@@ -13,6 +15,7 @@ public class Main {
             serverSocket = new ServerSocket(port);
 
             serverSocket.setReuseAddress(true);
+            System.out.println("Client Connected");
             // Wait for connection from client.
             clientSocket = serverSocket.accept();
         } catch (IOException e) {
@@ -20,6 +23,8 @@ public class Main {
         } finally {
             try {
                 if (clientSocket != null) {
+                    OutputStream outputStream = clientSocket.getOutputStream();
+                    outputStream.write("+PONG\r\n".getBytes());
                     clientSocket.close();
                 }
             } catch (IOException e) {
