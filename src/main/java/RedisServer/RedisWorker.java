@@ -1,6 +1,11 @@
-import java.io.BufferedReader;
+package RedisServer;
+
+import RedisServer.RedisResponse.RedisResponse;
+import RedisServer.RedisResponse.ResponseSerializer;
+import RedisServer.Utils.RedisInputStream;
+import RedisServer.Utils.RedisProtocol;
+
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.Socket;
 
@@ -14,19 +19,16 @@ public class RedisWorker implements Runnable {
     @Override
     public void run() {
         try {
-            BufferedReader input = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-
+            RedisInputStream inputStream = new RedisInputStream(clientSocket.getInputStream());
             OutputStream outputStream = clientSocket.getOutputStream();
-            String line;
-            while ((line = input.readLine()) != null) {
-                System.out.println("Received: " + line);
 
-                if (line.equals("PING")) {
-                    outputStream.write("+PONG\r\n".getBytes());
-                    outputStream.flush();
-                    System.out.println("Sent PONG");
-                }
-            }
+            RedisResponse response = RedisProtocol.read(inputStream);
+
+            String serialized = response.accept(new ResponseSerializer());
+
+            System.out.println("Send message to client: " + serialized);
+            outputStream.write(serialized.getBytes());
+
         } catch (IOException e) {
             System.out.println("Error in RedisWorker: " + e.getMessage());
         } finally {
